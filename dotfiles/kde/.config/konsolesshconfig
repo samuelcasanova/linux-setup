@@ -11,6 +11,16 @@ sshkey=
 useSshConfig=true
 username=immfly
 
+[SSH Config][172.30.7.2]
+hostname=p100
+identifier=172.30.7.2
+importedFromSshConfig=true
+port=32765
+profileName=Samuel
+sshkey=
+useSshConfig=true
+username=immfly
+
 [SSH Config][database-pre.immfly.com]
 hostname=database-pre.immfly.com
 identifier=database-pre.immfly.com
@@ -230,3 +240,13 @@ profileName=Samuel
 sshkey=~/.ssh/immfly_servers_id_rsa
 useSshConfig=true
 username=root
+
+[SSH Config][p100]
+hostname=172.31.2.3
+identifier=p100
+importedFromSshConfig=true
+port=32765
+profileName=Samuel
+sshkey=
+useSshConfig=true
+username=immfly

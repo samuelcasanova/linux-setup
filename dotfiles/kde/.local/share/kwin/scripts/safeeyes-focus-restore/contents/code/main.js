@@ -1,43 +1,38 @@
-let previousWindow = null;
-let restorePending = false;
+let lastUserWindow = workspace.activeWindow;
+let breakOnScreen = false;
 
 function isSafeEyes(window) {
     return window.resourceClass.toLowerCase().includes("safeeyes");
 }
 
-workspace.windowAdded.connect(window => {
-    if (!isSafeEyes(window) || previousWindow) {
+workspace.windowActivated.connect(window => {
+    if (!window || isSafeEyes(window)) {
         return;
     }
-    const active = workspace.activeWindow;
-    if (active && !isSafeEyes(active)) {
-        previousWindow = active;
+    if (!breakOnScreen) {
+        lastUserWindow = window;
+    }
+});
+
+workspace.windowAdded.connect(window => {
+    if (isSafeEyes(window)) {
+        breakOnScreen = true;
     }
 });
 
 workspace.windowRemoved.connect(window => {
-    if (window === previousWindow) {
-        previousWindow = null;
-        restorePending = false;
+    if (window === lastUserWindow) {
+        lastUserWindow = null;
         return;
     }
-    if (!previousWindow || !isSafeEyes(window)) {
+    if (!breakOnScreen || !isSafeEyes(window)) {
         return;
     }
     if (workspace.windowList().some(other => other !== window && isSafeEyes(other))) {
         return;
     }
-    restorePending = true;
-    workspace.activeWindow = previousWindow;
-});
-
-workspace.windowActivated.connect(window => {
-    if (!restorePending || !window || isSafeEyes(window)) {
-        return;
+    breakOnScreen = false;
+    if (lastUserWindow) {
+        workspace.activeWindow = lastUserWindow;
     }
-    restorePending = false;
-    if (window !== previousWindow) {
-        workspace.activeWindow = previousWindow;
-    }
-    previousWindow = null;
 });
