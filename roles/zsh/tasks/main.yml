@@ -18,21 +18,21 @@
   shell: sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
   when: not ohmyzsh_installed.stat.exists
 
-- name: Check if zsh plugins are already installed
+# oh-my-zsh now bundles these plugins; old standalone clones block its updater
+- name: Check for legacy standalone zsh plugin clones
   stat:
-    path: "{{ home_dir }}/.oh-my-zsh/plugins/{{ item }}"
+    path: "{{ home_dir }}/.oh-my-zsh/plugins/{{ item }}/.git"
   loop:
     - zsh-syntax-highlighting
     - zsh-autosuggestions
-  register: zsh_plugin_stats
+  register: zsh_plugin_clones
 
-- name: Clone zsh plugins
-  git:
-    repo: "https://github.com/zsh-users/{{ item.item }}.git"
-    dest: "{{ home_dir }}/.oh-my-zsh/plugins/{{ item.item }}"
-    update: no
-  loop: "{{ zsh_plugin_stats.results }}"
-  when: not item.stat.exists
+- name: Remove legacy standalone zsh plugin clones
+  file:
+    path: "{{ home_dir }}/.oh-my-zsh/plugins/{{ item.item }}"
+    state: absent
+  loop: "{{ zsh_plugin_clones.results }}"
+  when: item.stat.exists
 
 - name: Check if .zshrc is a real file
   stat:
