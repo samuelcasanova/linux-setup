@@ -23,9 +23,11 @@
     filename: safeeyes
   become: yes
 
-- name: Install SafeEyes
+- name: Install SafeEyes and pywayland (required by the smart pause plugin)
   apt:
-    name: safeeyes
+    name:
+      - safeeyes
+      - python3-pywayland
     state: present
     update_cache: yes
   become: yes
