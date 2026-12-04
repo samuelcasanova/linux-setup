@@ -21,6 +21,16 @@ sshkey=
 useSshConfig=true
 username=immfly
 
+[SSH Config][cabincast]
+hostname=cabincast
+identifier=cabincast
+importedFromSshConfig=true
+port=32765
+profileName=Samuel
+sshkey=
+useSshConfig=true
+username=root
+
 [SSH Config][database-pre.immfly.com]
 hostname=database-pre.immfly.com
 identifier=database-pre.immfly.com

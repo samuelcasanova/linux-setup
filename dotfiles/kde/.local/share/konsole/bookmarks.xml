@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xbel>
-<xbel xmlns:mime="http://www.freedesktop.org/standards/shared-mime-info" xmlns:bookmark="http://www.freedesktop.org/standards/desktop-bookmarks" dbusName="konsole" xmlns:kdepriv="http://www.kde.org/kdepriv">
+<xbel dbusName="konsole" xmlns:bookmark="http://www.freedesktop.org/standards/desktop-bookmarks" xmlns:kdepriv="http://www.kde.org/kdepriv" xmlns:mime="http://www.freedesktop.org/standards/shared-mime-info">
  <bookmark href="file:///home/samuel/git/iag/air-local">
   <title>air-local</title>
   <info>
@@ -11,6 +11,14 @@
  </bookmark>
  <bookmark href="file:///home/samuel">
   <title>samuel</title>
+  <info>
+   <metadata owner="http://freedesktop.org">
+    <bookmark:icon name=""/>
+   </metadata>
+  </info>
+ </bookmark>
+ <bookmark href="file:///home/samuel/git/immfly/airside/musement-api">
+  <title>musement-api</title>
   <info>
    <metadata owner="http://freedesktop.org">
     <bookmark:icon name=""/>

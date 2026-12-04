@@ -118,4 +118,7 @@
   "update.showReleaseNotes": false,
   "diffEditor.renderSideBySide": false,
   "remote.autoForwardPortsSource": "hybrid",
+  "chat.fontSize": 16,
+  "chat.editor.fontSize": 16,
+  "git.openRepositoryInParentFolders": "never",
 }
