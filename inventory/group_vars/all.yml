@@ -152,6 +152,7 @@ personal_repositories:
   - { name: 'ddd-course-codelytv', repo: 'git@github.com:samuelcasanova/ddd-course-codelytv.git' }
   - { name: 'elasticsearch-codelytv-course', repo: 'git@github.com:samuelcasanova/elasticsearch-codelytv-course.git' }
   - { name: 'samuelcasanova.github.io', repo: 'git@github.com:samuelcasanova/samuelcasanova.github.io.git' }
+  - { name: 'homeserver', repo: 'git@github.com:samuelcasanova/homeserver.git' }
 
 # Immfly Repositories
 # Every repository in the IFEC registry is cloned under the folder of its tier;
