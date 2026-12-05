@@ -1,0 +1,50 @@
+#!/bin/bash
+# Deployed by roles/wifec_vpn — edit the .j2 template, not this file.
+#
+# Any wired or Wi-Fi link whose DHCP hands out the home resolver gets the home domain routed to
+# it at runtime, so it beats the corporate VPN's "~." on every laptop and connection profile.
+# Applied to the device only (nmcli device modify), never written into a saved profile.
+# Physical links only: the home WireGuard tunnel must never get the apex (endpoint deadlock).
+#
+# Guarded per interface by a lock, a minimum interval and a state check, because the reapply is
+# itself a NetworkManager event and an unguarded dispatcher script once caused a reconnect storm.
+
+iface="${1:-}"
+action="${2:-}"
+case "$action" in
+  up|dhcp4-change|reapply) ;;
+  *) exit 0 ;;
+esac
+[ -n "$iface" ] || exit 0
+
+HOME_DNS="{{ wifec_vpn_home_dns_server }}"
+ROUTING_DOMAIN="~{{ wifec_vpn_lan_dns_override_domain }}"
+MIN_INTERVAL_SECS=5
+
+case " ${IP4_NAMESERVERS:-} " in
+  *" $HOME_DNS "*) ;;
+  *) exit 0 ;;
+esac
+
+case "$(nmcli -g GENERAL.TYPE device show "$iface" 2>/dev/null)" in
+  ethernet|wifi) ;;
+  *) exit 0 ;;
+esac
+
+exec 9>"/run/home-lan-dns-override.$iface.lock"
+flock -n 9 || exit 0
+
+state_file="/run/home-lan-dns-override.$iface.last-run"
+now=$(date +%s)
+last=$(cat "$state_file" 2>/dev/null || echo 0)
+[ $(( now - last )) -ge "$MIN_INTERVAL_SECS" ] || exit 0
+echo "$now" > "$state_file"
+
+if resolvectl domain "$iface" 2>/dev/null | grep -qF -- "$ROUTING_DOMAIN"; then
+  exit 0
+fi
+
+logger -t home-lan-dns-override "routing $ROUTING_DOMAIN to $HOME_DNS on $iface"
+nmcli device modify "$iface" +ipv4.dns-search "$ROUTING_DOMAIN" >/dev/null 2>&1 || true
+
+exit 0

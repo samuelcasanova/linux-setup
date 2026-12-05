@@ -139,17 +139,22 @@
 # idea about them and just returns the domain's real public record instead).
 # Rather than fight
 # the VPN's own DNS behavior (risking breaking corporate resolution), this
-# adds a narrow, persistent per-domain override on the LAN connection itself:
-# only casanovacatalan.duckdns.org and its subdomains get routed to the LAN's
-# own resolver (AdGuard, homeserver repo) regardless of what the VPN claims
-# for everything else — every other domain keeps resolving via the VPN
-# exactly as before, completely untouched.
-- name: Ensure the LAN connection routes the home domain to AdGuard, not the corporate VPN's DNS
-  community.general.nmcli:
-    conn_name: "{{ wifec_vpn_lan_connection }}"
-    ifname: "{{ wifec_vpn_lan_ifname }}"
-    type: ethernet
-    dns4_search:
-      - "~{{ wifec_vpn_lan_dns_override_domain }}"
-    state: present
+# adds a narrow per-domain override on the home LAN link itself: only
+# casanovacatalan.duckdns.org and its subdomains get routed to the LAN's own
+# resolver (AdGuard, homeserver repo) — every other domain keeps resolving via
+# the VPN exactly as before.
+#
+# A dispatcher script rather than a setting on one named connection profile:
+# profile names and interface names differ per laptop and per network (wired,
+# Wi-Fi), and a hardcoded "Wired connection 1"/enp0s31f6 left a laptop on its
+# home Wi-Fi with no override at all. The script recognises the home LAN by
+# DHCP handing out the home resolver, on any wired or Wi-Fi device.
+- name: Deploy the home-LAN DNS override dispatcher script
+  # NetworkManager silently skips a dispatcher script that is group- or world-writable.
+  template:
+    src: home-lan-dns-override.sh.j2
+    dest: /etc/NetworkManager/dispatcher.d/home-lan-dns-override
+    owner: root
+    group: root
+    mode: '0755'
   become: yes
