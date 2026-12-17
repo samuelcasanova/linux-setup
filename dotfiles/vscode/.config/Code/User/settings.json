@@ -121,4 +121,5 @@
   "chat.fontSize": 16,
   "chat.editor.fontSize": 16,
   "git.openRepositoryInParentFolders": "never",
+  "claudeCode.newLook": true,
 }
